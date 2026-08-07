@@ -1,7 +1,7 @@
 --Pulls credit hour total and confirmation status for students who have previously used benefits but have not submitted an RCC for the current semester.
 --Paste RCC respondent emails into RCC_RESPONDENTS below before running and edit current term.
 --Match is made on email, the only form-validated field. Only active (STATUS_IND='A') @uncg.edu addresses are used.
---Outreach email is the active TEMA; falls back to an active EMA only if no TEMA exists.
+--Outreach email is the active TEMA; falls back to an active EMA only if no TEMA exists. Audited 2026-08: Found some active students with no TEMA.
 --FLAG fires only when a student's RCC match came solely from an address shared with another pidm.
 
 -- Edit the term code below before running.
@@ -35,7 +35,7 @@ SFRSTCR_SUM AS (
     GROUP BY SFRSTCR_PIDM
     HAVING SUM(SFRSTCR_CREDIT_HR) > 0),
 
--- Active @uncg.edu addresses attached to more than one pidm anywhere in Banner. 
+-- Active @uncg.edu addresses attached to more than one pidm anywhere in Banner.
 -- Not restricted to the VA population, since the other owner could be anyone.
 SHARED_ADDRESSES AS (
     SELECT LOWER(GOREMAL_EMAIL_ADDRESS) AS EMAIL_ADDR
