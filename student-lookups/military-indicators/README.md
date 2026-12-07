@@ -88,5 +88,8 @@ These describe the query as written; none has been fixed yet.
 - The student's ID has to be entered twice; missing one runs the two statements
   for different students.
 - Its `SHRTRIT_MIL` and `SGRVETN_MIL` CTEs are copies of the ones in
-  `fulllistwithindicators`, which is not published yet.
+  `military-affiliated-population/indicators-all`; a change to one has to be
+  made in both.
+- A transcript source that appears on more than one transfer record is listed
+  more than once in `MIL_SBGI_CODES`.
 - The file starts with two blank lines.
