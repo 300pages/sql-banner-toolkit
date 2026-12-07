@@ -12,8 +12,9 @@ The backdating rule (activity date differing from the registration status date)
 came out of troubleshooting the registration changes report from ITS. That
 report showed the effective date as the activity date, so a change entered after
 certification but backdated to before it looked as if it had happened before
-certification, and slipped past the filters meant to catch it. The
-troubleshooting query is not published here.
+certification, and slipped past the filters meant to catch it. ITS has since
+fixed the report; this query keeps the rule to catch backdated changes in older
+terms. The troubleshooting query is not published here.
 
 Related: [`changes-after-cert`](../changes-after-cert/) lists every change in
 one term for certified students; this one looks only for backdated changes,
