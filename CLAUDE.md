@@ -19,6 +19,16 @@ happened to open.
 never land in it — placeholders only, and a pass looking solely for identifying
 detail before anything is committed.
 
+## The plan lives outside the repo
+
+The publishing order, query inventory and upgrade backlog are in a Google Doc in
+Stephanie's Drive titled **`sql-banner-toolkit: upgrade plan`**. It is shared with
+another assistant she uses at work, so it is written to stand on its own. Search
+Drive for that title before planning work here, and after each commit update its
+status, backlog, change log and the date at the top. If the Drive or Docs
+connector is not available in the session, say so rather than working from
+memory. The link stays out of this file because the repo is public.
+
 ## Things that will bite you here
 
 - **Do not write `CASE WHEN`.** It has produced real bugs here more than once,
