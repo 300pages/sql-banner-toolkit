@@ -1,7 +1,8 @@
 # Student Schedules for VA Audits (Banner / Oracle SQL)
 
 Lists the full registered schedule, across every term, for a list of students,
-with meeting days, times and rooms. Used for VA audits.
+with meeting days, times and rooms. Used for VA audits: it pulls the
+schedules for the auditors' sample list of students.
 
 **File:** `audit-student-schedules.sql` (originally `AUDITstudentschedule.sql`)
 

@@ -15,4 +15,4 @@ needs, its output columns, assumptions and dated audit notes.
 | [`residency-out-of-state`](residency-out-of-state/) | Certified, registered students whose residency is not in-state, to check no Choice Act or Yellow Ribbon review was missed |
 | [`changes-after-cert`](changes-after-cert/) | Every registration change in a term by certified students, with the certification date, to review changes made after certification |
 | [`changes-backdated`](changes-backdated/) | Backdated registration changes made after certification, in every term since 2019 |
-| [`audit-student-schedules`](audit-student-schedules/) | Full registered schedules across all terms for a list of students, for VA audits |
+| [`audit-student-schedules`](audit-student-schedules/) | Full registered schedules across all terms for the sample list of students in a VA audit |
