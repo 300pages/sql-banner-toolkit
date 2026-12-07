@@ -14,3 +14,4 @@ needs, its output columns, assumptions and dated audit notes.
 | [`no-registration-after-cert`](no-registration-after-cert/) | Students certified for a term who now have no enrolled hours |
 | [`residency-out-of-state`](residency-out-of-state/) | Certified, registered students whose residency is not in-state, to check no Choice Act or Yellow Ribbon review was missed |
 | [`changes-after-cert`](changes-after-cert/) | Every registration change in a term by certified students, with the certification date, to review changes made after certification |
+| [`changes-backdated`](changes-backdated/) | Backdated registration changes made after certification, in every term since 2019 |
