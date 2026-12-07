@@ -12,6 +12,7 @@ dated audit notes. The subject-area README is an index of its queries.
 | --- | --- |
 | [`academic-calendar/`](academic-calendar/) | Part-of-term deadlines and exam dates, with VA break dates |
 | [`data-quality/`](data-quality/) | Checks for records that need fixing |
+| [`enrollment-analysis/`](enrollment-analysis/) | Enrollment patterns across terms |
 | [`military-withdrawals/`](military-withdrawals/) | Military withdrawal grades (`WM`) |
 | [`student-lookups/`](student-lookups/) | Lookups for one student |
 | [`veterans-benefits/`](veterans-benefits/) | VA certification and outreach |
