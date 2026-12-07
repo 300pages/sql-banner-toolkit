@@ -110,5 +110,8 @@ These describe the query as written; none has been fixed yet.
   more than once in `MIL_SBGI_CODES`.
 - The veteran, dependent and unclear groups are built from every person in
   `SPRIDEN`, not only enrolled students. That does not change the result.
+- The veteran, dependent and unclear lists are repeated in
+  `indicators-mismatch`, in this folder; a change to one has to be made in
+  both.
 - Its `SHRTRIT_MIL` and `SGRVETN_MIL` CTEs are copies of the ones in
   `student-lookups/military-indicators`; a change to one has to be made in both.
