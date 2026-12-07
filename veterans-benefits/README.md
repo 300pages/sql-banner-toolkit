@@ -9,3 +9,4 @@ needs, its output columns, assumptions and dated audit notes.
 | [`rcc-missing`](rcc-missing/) | Students certified within the last two academic years, registered this term and not yet certified for it, who have not submitted an RCC |
 | [`deferment-ar-status`](deferment-ar-status/) | Recently certified students registered this term who are not yet cleared by Accounts Receivable, with their RCC and payment plan status |
 | [`rcc-pending-part-of-term`](rcc-pending-part-of-term/) | RCC respondents not yet certified for the term, with hours by part of term and level, to spot part-of-term problems worth reaching out about |
+| [`benefits-intended-never-certified`](benefits-intended-never-certified/) | Students who said on their application they plan to use VA education benefits but have never been certified, registered now or admitted for a later term |
