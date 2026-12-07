@@ -8,3 +8,4 @@ Lookups for one student, by Banner ID or phone number. Each query has its own fo
 | [`academic-standing`](academic-standing/) | One student's end-of-term academic standing history, for VA's academic progress rules |
 | [`schedule`](schedule/) | One student's full schedule across every term |
 | [`military-indicators`](military-indicators/) | Every military-affiliation signal Banner holds for one student |
+| [`id-from-phone`](id-from-phone/) | The Banner ID for a phone number |
