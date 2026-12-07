@@ -1,4 +1,4 @@
---Pulls credit hour total and confirmation status for students who have previously used benefits but have not submitted an RCC for the current semester.
+--Pulls credit hour total and confirmation status for students certified within the last two academic years (including a later term already on file) who are registered this term but have not submitted an RCC for the current term.
 --Paste RCC respondent emails into RCC_RESPONDENTS below before running and edit current term.
 --Match is made on email, the only form-validated field. The form requires a UNCG Teams login, so every respondent address is @uncg.edu.
 --RCC matching and the shared-address check read active AND inactive TEMA/EMA rows, so a response from an address that has since been deactivated still counts.
@@ -6,12 +6,12 @@
 --FLAG fires when a student's RCC match came solely from an address shared with another pidm, or when no active @uncg.edu outreach address exists.
 --LAST_TERM is the latest certification on file, so a certification already entered for a later term (e.g. spring filed before fall) shows up as LAST_TERM.
 
--- Edit the term code below before running.
+-- Edit the term code below before running, then run the whole script with F5 (Run Script), not Ctrl+Enter.
 -- SQL Developer substitutes &&CURRENT_TERM as the bare number (checked with SET VERIFY ON), so it is quoted wherever it is compared to a text term column.
 DEFINE CURRENT_TERM = '202608'
 
 WITH
---Paste RCC respondent emails (lowercase) inside the parentheses below.
+--Paste RCC respondent emails inside the parentheses below (the query trims and lowercases them).
 --excel formula to retrieve email addresses from RCC entries ="('" & LOWER(TEXTJOIN("','", TRUE, Responses!D:D)) & "')"
 RCC_RESPONDENTS AS (
     SELECT TRIM(LOWER(COLUMN_VALUE)) AS EMAIL_ADDR
@@ -56,13 +56,13 @@ SHARED_ADDRESSES AS (
 STUDENT_EMAIL AS (
     SELECT GOREMAL_PIDM AS PIDM,
         COALESCE(
-            MIN(DECODE(GOREMAL_EMAL_CODE,'TEMA',LOWER(GOREMAL_EMAIL_ADDRESS))),
-            MIN(DECODE(GOREMAL_EMAL_CODE,'EMA',LOWER(GOREMAL_EMAIL_ADDRESS)))
+            MIN(DECODE(GOREMAL_EMAL_CODE,'TEMA',TRIM(LOWER(GOREMAL_EMAIL_ADDRESS)))),
+            MIN(DECODE(GOREMAL_EMAL_CODE,'EMA',TRIM(LOWER(GOREMAL_EMAIL_ADDRESS))))
         ) AS EMAIL_ADDRESS
     FROM GOREMAL
     WHERE GOREMAL_EMAL_CODE IN ('TEMA','EMA')
         AND GOREMAL_STATUS_IND='A'
-        AND LOWER(GOREMAL_EMAIL_ADDRESS) LIKE '%@uncg.edu'
+        AND TRIM(LOWER(GOREMAL_EMAIL_ADDRESS)) LIKE '%@uncg.edu'
     GROUP BY GOREMAL_PIDM),
 
 -- Every VA pidm/address pair that matched the RCC list, any status (active or inactive).

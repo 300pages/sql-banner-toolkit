@@ -1,25 +1,27 @@
-# Previously-Certified, No-Form-Response Follow-Up Query (Banner / Oracle SQL)
+# Certified, No-Form-Response Follow-Up Query (Banner / Oracle SQL)
 
-Finds previously-certified VA benefits students who are registered for the
-current term but have not yet submitted a Request for Class Certification
+Finds VA benefits students certified within the last two academic years
+(including a later term already on file) who are registered for the current term but have not yet submitted a Request for Class Certification
 (RCC). Used to send reminder emails without manually cross-referencing
 rosters.
 
-**File:** `prevcert-noform-followup.sql`
+**File:** `prevcert-noform-followup.sql` (filename kept from an earlier, narrower scope)
 
 ## What it does
 
 1. Builds the population: every student ever VA-certified (`SGRVETN`).
-2. Narrows to students registered with credit hours > 0 in the current term.
-3. Excludes anyone already certified for the current term.
-4. Picks an outreach email per student: their active official UNCG email
+2. Keeps only students whose most recent certification is within the last two
+   academic years (`CURRENT_TERM - 200`), or is for a later term.
+3. Narrows to students registered with credit hours > 0 in the current term.
+4. Excludes anyone already certified for the current term.
+5. Picks an outreach email per student: their active official UNCG email
    (`TEMA`), falling back to an active UNCG email listed as EMA only if
    no TEMA exists.
-5. Cross-references a pasted list of RCC respondent emails and excludes
+6. Cross-references a pasted list of RCC respondent emails and excludes
    students whose response can be matched to them individually. Active and
    inactive addresses both count for matching, so a response from an address
    that has since been deactivated still marks the student as done.
-6. Flags (`FLAG`) any match that came only from an email address shared with
+7. Flags (`FLAG`) any match that came only from an email address shared with
    another person's Banner record, since that match can't be trusted to
    belong to the student being evaluated, and any student with no active
    UNCG email to send to.
@@ -29,15 +31,16 @@ rosters.
 - Oracle SQL (tested in SQL Developer against a Banner/Ellucian ERP instance)
 - Uses `SYS.ODCIVARCHAR2LIST` to inline a pasted list — Oracle-specific,
   no external table or temp table required.
-- No special privileges beyond read access to the tables listed below.
+- No special privileges beyond read access to the tables the query uses: `SGRVETN`, `SFRSTCR`, `STVRSTS`,
+  `SFBETRM`, `STVVETC`, `GOREMAL`, `SPRIDEN` and `SPBPERS`.
 
 ## Before you run it
 
 1. **Set the term.** Edit the `DEFINE CURRENT_TERM` line near the top
    (Banner `YYYYTT` format, e.g. `202608`).
 2. **Paste the RCC respondent list.** Replace the placeholder values inside
-   `RCC_RESPONDENTS` with a lowercase, comma-separated, single-quoted list
-   of email addresses. If your respondent data lives in a spreadsheet, this
+   `RCC_RESPONDENTS` with a comma-separated, single-quoted list
+   of email addresses (the query trims and lowercases them). If your respondent data lives in a spreadsheet, this
    Excel formula builds the paste-ready string from a column of addresses:
 
    ```
@@ -57,7 +60,7 @@ rosters.
 | `LEGAL_FIRST_NAME` | Legal name, from `SPRIDEN` |
 | `PREFERRED_NAME` | Preferred first name, from `SPBPERS` — use this for the greeting line in outreach emails when present |
 | `SFBETRM_AR_IND` | Raw Banner AR indicator for the current term |
-| `AR_STATUS` | Readable form of `SFBETRM_AR_IND` — None / Accepted / Confirmed |
+| `AR_STATUS` | Readable form of `SFBETRM_AR_IND` — None / Accepted / Confirmed; any other code is shown as-is |
 | `CREDIT_HR_SUM` | Current-term credit hours |
 | `LAST_TERM` | Most recent term the student was VA-certified. Can be a later term than the current one if a certification is already on file for it |
 | `LAST_BENEFIT` | Description of that certification's benefit chapter |
@@ -85,33 +88,38 @@ rosters.
   only match one student, that student did the form. Including inactive rows
   in the shared-address check keeps an address that was reassigned between
   two students from looking exclusive to either.
-- **Future certifications count as the last cert.** A student already
-  certified for a later term but not the current one stays on the list;
-  `LAST_TERM` shows that later term.
+- **Later-term certifications count as the last cert.** `LAST_CERT` is not
+  bounded to earlier terms, so a student already certified for a later term
+  (e.g. spring filed before fall) but not the current one stays on the list,
+  including a new student with no earlier certification. `LAST_TERM` shows
+  that later term.
 
-## Audit notes (as of 2026-08, this institution's data)
+## Audit notes (this institution's data, each dated)
 
 These were checked against real data before finalizing the query and may
 not generalize to other Banner instances:
 
-- **Duplicate active TEMA/EMA addresses per student: effectively zero.**
+- **Duplicate active TEMA/EMA addresses per student: effectively zero (2026-08).**
   Early versions of this query included flags and fallback logic for
   students with multiple UNCG addresses of the same type. That logic was
   removed after confirming it wasn't needed here.
 - **Missing active TEMA: some previously-certified students, none of the
-  enrolled ones.** Across everyone ever certified, a few hundred had no
+  enrolled ones (2026-08).** Across everyone ever certified, some had no
   active TEMA. Among students enrolled that term (the population the query
   outputs), none lacked an active TEMA. The EMA fallback and the
   `NO UNCG EMAIL - MANUAL CHECK` flag stay as safety nets for other terms.
-- **Shared addresses: mostly noise.** Addresses attached to multiple Banner
+- **Shared addresses: mostly noise, with the inactive-row addition not yet
+  characterized (2026-08, 2026-12).** Addresses attached to multiple Banner
   IDs were almost entirely old diagnostic/test student records or
-  bad data entry person records. This was measured on active rows only; the
-  shared-address check now also reads inactive rows, which has not been
-  audited separately. The shared-email `FLAG` exists as a narrow, low-noise
+  bad data entry person records; that was judged on active rows only. On
+  2026-12 the count was 146 shared @uncg.edu addresses on active rows and 225
+  on active plus inactive rows, so reading inactive rows adds 79 addresses
+  whose make-up has not been reviewed. The effect is that a respondent whose
+  old inactive address also sits on another record is kept and flagged
+  instead of excluded. The shared-email `FLAG` exists as a narrow
   safety net for the rare case where it does matter, rather than a broad
   "this address is suspicious" warning.
-- **Multiple `SGRVETN` rows for one student in one term: none (re-checked
-  2026-12).** `SELECT DISTINCT` is therefore not hiding a duplicate benefit
+- **Multiple `SGRVETN` rows for one student in one term: none (2026-12).** `SELECT DISTINCT` is therefore not hiding a duplicate benefit
   row; it is kept as a harmless safeguard.
 
 ## Known limitations
