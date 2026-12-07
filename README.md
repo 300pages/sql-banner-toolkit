@@ -9,6 +9,7 @@ institution, and dated audit notes.
 
 | Folder | What it covers |
 | --- | --- |
+| [`academic-calendar/`](academic-calendar/) | Part-of-term deadlines and exam dates, with VA break dates |
 | [`veterans-benefits/`](veterans-benefits/) | VA certification and outreach |
 
 ## Adapting these elsewhere
