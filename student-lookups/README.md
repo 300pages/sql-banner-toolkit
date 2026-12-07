@@ -5,3 +5,4 @@ Lookups for one student, by Banner ID or phone number. Each query has its own fo
 | Query | What it finds |
 | --- | --- |
 | [`registration-changes`](registration-changes/) | Every registration change for one student, with the add, entry and effective dates |
+| [`academic-standing`](academic-standing/) | One student's end-of-term academic standing history, for VA's academic progress rules |
