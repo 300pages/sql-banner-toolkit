@@ -12,3 +12,4 @@ needs, its output columns, assumptions and dated audit notes.
 | [`benefits-intended-never-certified`](benefits-intended-never-certified/) | Students who said on their application they plan to use VA education benefits but have never been certified, registered now or admitted for a later term |
 | [`grad-full-time-exception`](grad-full-time-exception/) | VA benefit users with the graduate full-time exception cohort (counted as full time regardless of hours) |
 | [`no-registration-after-cert`](no-registration-after-cert/) | Students certified for a term who now have no enrolled hours |
+| [`residency-out-of-state`](residency-out-of-state/) | Certified, registered students whose residency is not in-state, to check no Choice Act or Yellow Ribbon review was missed |
