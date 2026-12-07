@@ -11,7 +11,8 @@ will not help; say so rather than guessing at the conventions.
 
 Oracle SQL queries against a Banner/Ellucian instance, written to be run by hand
 in SQL Developer and published so other Banner schools can adapt them. One
-folder per subject area, each carrying its own README. The subject areas vary —
+folder per subject area, and inside it one folder per query holding the `.sql`
+and its own README; the subject-area README is an index. The subject areas vary —
 do not assume the repo as a whole shares the purpose of whichever folder you
 happened to open.
 
@@ -67,7 +68,15 @@ that way already.
 Then the public-repo pass: `RCC_RESPONDENTS` and anything like it holds
 placeholders, with no real addresses, no Banner IDs and no named individuals.
 
-A new subject area gets its own folder, its own README in the shape of the
-existing ones, and a row in the root `README.md` table. Anything true only of
-that folder goes in its README, never here — this file has to stay correct
+A new query gets its own folder inside its subject area, a README in the shape
+of the existing ones, and a line in that subject area's index README. A new
+subject area also gets a row in the root `README.md` table. Anything true only
+of one query goes in its README, never here — this file has to stay correct
 whatever folders exist.
+
+Naming: lowercase words joined with hyphens, the same name for the query's
+folder and its `.sql`. The first word says what the query checks, so related
+queries sort together; `audit-` is kept for reports used in VA audits. No
+windows or thresholds that might change (the README gives the current value),
+and no dates or versions. The README and the commit message record the
+original filename.

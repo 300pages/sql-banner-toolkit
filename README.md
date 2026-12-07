@@ -3,9 +3,10 @@
 Oracle SQL queries for Banner/Ellucian, published so other schools running
 Banner can adapt them.
 
-One folder per subject area, each with its own README covering what the query
-does, what it needs, its output columns, the assumptions specific to this
-institution, and dated audit notes.
+One folder per subject area, and inside it one folder per query. Each query
+folder holds the `.sql` file and a README covering what the query does, what it
+needs, its output columns, the assumptions specific to this institution, and
+dated audit notes. The subject-area README is an index of its queries.
 
 | Folder | What it covers |
 | --- | --- |
@@ -15,7 +16,7 @@ institution, and dated audit notes.
 ## Adapting these elsewhere
 
 Every query here was written against one institution's Banner instance and run
-in SQL Developer. Before running one somewhere else, read that folder's README
+in SQL Developer. Before running one somewhere else, read that query's README
 down to **Assumptions** and **Audit notes** — they record what was checked
 against real data, when, and what got removed after turning out to be
 unnecessary. Those findings are the part least likely to hold at another school.
