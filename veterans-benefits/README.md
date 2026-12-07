@@ -16,3 +16,4 @@ needs, its output columns, assumptions and dated audit notes.
 | [`changes-after-cert`](changes-after-cert/) | Every registration change in a term by certified students, with the certification date, to review changes made after certification |
 | [`changes-backdated`](changes-backdated/) | Backdated registration changes made after certification, in every term since 2019 |
 | [`audit-student-schedules`](audit-student-schedules/) | Full registered schedules across all terms for the sample list of students in a VA audit |
+| [`returning-after-graduation`](returning-after-graduation/) | For a list of graduating students, who has applied for the next term, so their files can stay in the active folder |
