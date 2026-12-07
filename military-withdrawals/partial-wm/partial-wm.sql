@@ -1,0 +1,78 @@
+WITH student AS (SELECT DISTINCT SHRTCKG_PIDM
+FROM SHRTCKG
+WHERE SHRTCKG_GRDE_CODE_FINAL = 'WM'),
+final AS (SELECT SHRTCKG_PIDM,
+    SHRTCKG_TERM_CODE,
+    SHRTCKG_TCKN_SEQ_NO,--course identifier
+    MAX(SHRTCKG_SEQ_NO) as max_seq
+    FROM SHRTCKG
+    WHERE SHRTCKG_PIDM IN (SELECT SHRTCKG_PIDM
+        FROM student)
+    GROUP BY SHRTCKG_PIDM,
+    SHRTCKG_TERM_CODE,
+    SHRTCKG_TCKN_SEQ_NO),
+final_grade AS (
+SELECT
+    final.SHRTCKG_PIDM,
+    final.SHRTCKG_TERM_CODE,
+    final.SHRTCKG_TCKN_SEQ_NO,
+    final.max_seq,
+    CASE WHEN SHRTCKG_GRDE_CODE_FINAL = 'WM' THEN 'wm'
+    ELSE 'ot' END AS grade
+    FROM final 
+    JOIN SHRTCKG ckg
+    ON final.SHRTCKG_PIDM=ckg.SHRTCKG_PIDM
+    AND final.SHRTCKG_TERM_CODE=ckg.SHRTCKG_TERM_CODE
+    AND final.SHRTCKG_TCKN_SEQ_NO=ckg.SHRTCKG_TCKN_SEQ_NO
+    AND final.max_seq=ckg.SHRTCKG_SEQ_NO),
+wm AS (SELECT DISTINCT final_grade.SHRTCKG_PIDM,
+    final_grade.SHRTCKG_TERM_CODE
+    FROM final_grade
+    WHERE grade='wm'),
+ot AS (SELECT DISTINCT final_grade.SHRTCKG_PIDM,
+    final_grade.SHRTCKG_TERM_CODE
+    FROM final_grade
+    WHERE grade='ot'),
+list AS (SELECT 
+    DISTINCT id.SPRIDEN_ID,
+    id.spriden_pidm,
+    ot.SHRTCKG_TERM_CODE
+FROM ot ot
+JOIN SPRIDEN id
+ON id.SPRIDEN_PIDM=ot.SHRTCKG_PIDM
+INNER JOIN wm
+ON wm.SHRTCKG_PIDM=ot.SHRTCKG_PIDM
+AND wm.SHRTCKG_TERM_CODE=ot.SHRTCKG_TERM_CODE
+ORDER BY ot.SHRTCKG_TERM_CODE DESC)
+SELECT
+    SFRSTCR_term_code,
+    list.spriden_id,
+    SFRSTCR_crn,
+    SFRSTCR_subj_code,
+    SFRSTCR_crse_numb,
+    SHRTCKG_GRDE_CODE_FINAL,
+        TO_CHAR (SFRSTCR_ACTIVITY_DATE, 'MM/DD/YYYY'),
+    SFRSTCR_RSTS_CODE,
+        TO_CHAR (SFRSTCR_RSTS_DATE, 'MM/DD/YYYY')
+FROM SFRSTCR
+JOIN list
+    ON SFRSTCR_pidm=list.spriden_pidm
+    AND SFRSTCR_term_code=list.SHRTCKG_TERM_CODE
+JOIN final
+    ON final.SHRTCKG_PIDM=SFRSTCR_pidm
+    AND final.SHRTCKG_TERM_CODE=SFRSTCR_term_code
+JOIN SHRTCKN
+    ON SHRTCKN_PIDM=SFRSTCR_pidm
+    AND SHRTCKN_TERM_CODE=SFRSTCR_term_code
+    AND SHRTCKN_CRN=SFRSTCR_CRN
+JOIN SHRTCKG
+    ON SHRTCKN_PIDM=SHRTCKG_pidm
+    AND SHRTCKN_TERM_CODE=SHRTCKG_TERM_CODE
+    AND final.max_seq=SHRTCKG_FINAL_GRDE_SEQ_NO
+    AND SHRTCKN_SEQ_NO=SHRTCKG_SEQ_NO
+--WHERE
+--sfrstca_pidm=list.spriden_pidm
+--AND sfrstca_term_code=list.SHRTCKG_TERM_CODE
+GROUP BY list.spriden_id 
+ORDER BY
+        sfrstcr_term_code, list.spriden_id ASC;
