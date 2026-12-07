@@ -1,0 +1,6 @@
+# Filled-in working copies and exports never belong in this public repo.
+# A query that takes a pasted list ships with placeholders; keep the real
+# version under a *.local.sql name, which is ignored.
+*.local.sql
+*.csv
+*.xlsx
