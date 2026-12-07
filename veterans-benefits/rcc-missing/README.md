@@ -5,7 +5,7 @@ Finds VA benefits students certified within the last two academic years
 (RCC). Used to send reminder emails without manually cross-referencing
 rosters.
 
-**File:** `prevcert-noform-followup.sql` (filename kept from an earlier, narrower scope)
+**File:** `rcc-missing.sql` (originally `prevcert-noform-followup.sql`)
 
 ## What it does
 
