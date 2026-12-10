@@ -14,15 +14,18 @@ not know they need to request certification.
    `GWBMILT`. The indicator comes from the admissions application.
 2. Drops anyone with any VA certification on record (`SGRVETN`, any term).
 3. Keeps students with enrolled credit hours > 0 in the current term, or whose
-   latest admitted entry term (`SARAPPD` decision `AI`) is after the current
-   term.
-4. Returns their UNCG email (`TEMA`), name, current hours and admit term.
+   latest admitted entry term (`SARAPPD` decision `AI`, on the same
+   application) is after the current term.
+4. Picks an outreach email per student: their active UNCG email (`TEMA`),
+   falling back to an active UNCG email listed as EMA only if no TEMA exists.
+   This is the same rule as [`rcc-missing`](../rcc-missing/)'s `STUDENT_EMAIL`.
+5. Keeps a student with no active UNCG email, and flags them.
 
 ## Requirements
 
 - Oracle SQL (tested in SQL Developer against a Banner/Ellucian ERP instance)
 - Read access to `GWBMILT`, `SPRIDEN`, `SFRSTCR`, `STVRSTS`, `SGRVETN`,
-  `GOREMAL`, `SFBETRM`, `SARADAP` and `SARAPPD`
+  `GOREMAL`, `SARADAP` and `SARAPPD`
 - `GWBMILT` is a local table (the `GW` prefix) fed from the admissions
   application, so another Banner school will need its own source for the
   benefits indicator.
@@ -30,7 +33,8 @@ not know they need to request certification.
 ## Before you run it
 
 1. **Set the term.** Edit the `DEFINE CURRENT_TERM` line at the top (Banner
-   `YYYYTT` format, e.g. `202601`).
+   `YYYYTT` format, e.g. `202601`). It sets the value silently; it does not
+   prompt.
 2. **Run the whole script with F5 (Run Script), not Ctrl+Enter.** `DEFINE`
    only takes effect when the script is run as a script.
 
@@ -39,38 +43,40 @@ not know they need to request certification.
 | Column | Meaning |
 |---|---|
 | `SPRIDEN_ID` | Banner ID |
-| `GOREMAL_EMAIL_ADDRESS` | UNCG email (`TEMA`), any status |
+| `EMAIL_ADDRESS` | Active UNCG outreach address (TEMA, or EMA if no TEMA), trimmed and lowercased; empty if neither exists |
 | `SPRIDEN_LAST_NAME` | Legal last name |
 | `SPRIDEN_FIRST_NAME` | Legal first name |
 | `CREDIT_HR_SUM` | Current-term enrolled credit hours; empty if not registered |
 | `ADMIT_TERM` | Latest entry term with an admit decision (`AI`); empty if none |
+| `FLAG` | `NO UNCG EMAIL - MANUAL CHECK` when there is no active @uncg.edu TEMA or EMA to send to; otherwise empty. Same wording as `rcc-missing` |
 
-Sorted with the latest admit term first, then by name.
+Sorted with the latest admit term first, then by name. Students with no admit
+term sort first.
 
 ## Assumptions specific to this environment
 
 - **Term code arithmetic.** Term codes are `YYYYTT`, so `ADMIT_TERM >
-  CURRENT_TERM` means a later term.
+  CURRENT_TERM` means a later term. The comparison is made as text, which
+  orders `YYYYTT` codes correctly.
 - **`AI` is the admit decision code** in this instance's `SARAPPD`.
+- **Outreach uses active addresses only** (`GOREMAL_STATUS_IND = 'A'`), since a
+  deactivated address is not a valid one to send to.
 
 ## Audit notes
 
-None recorded for this query.
+Dated, and true of this institution's Banner instance only.
+
+- **Upgrade check, 2026-12.** The upgraded query was compared with the version
+  first published. On term `202601` it returned the same rows plus 8 more
+  students, none fewer: all 8 have no UNCG email row at all, so the first
+  version dropped them, and the upgrade keeps them with the
+  `NO UNCG EMAIL - MANUAL CHECK` flag. The email and admit-term changes
+  affected no student that term. On the current term the two versions
+  returned exactly the same rows.
 
 ## Known limitations
 
-These describe the query as written; none has been fixed yet.
-
-- `SFBETRM` and `SGRVETN` are joined but never used. The `SFBETRM` join
-  multiplies rows (one per term on record), which `DISTINCT` then hides.
-- The email is a raw `GOREMAL` `TEMA` join with no status filter, so a student
-  with more than one `TEMA` row (for example an old inactive one) appears once
-  per address. [`rcc-missing`](../rcc-missing/)'s `STUDENT_EMAIL` picks one
-  active address.
-- `SARAPPD` is joined on PIDM and entry term but not application number, so a
-  decision on one application can stand in for another.
 - `ADMIT_TERM > CURRENT_TERM` is strict: a student admitted for the current
   term who has not registered yet is not listed.
-- `&&CURRENT_TERM` is compared unquoted with text term columns. SQL Developer
-  substitutes the bare number and Oracle converts implicitly, so it runs, but
-  the comparison is numeric rather than text.
+- Any `AI` decision on an application counts, even if a later decision on the
+  same application changed it.
