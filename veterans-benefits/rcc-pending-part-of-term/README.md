@@ -10,12 +10,21 @@ later session.
 
 ## What it does
 
-1. Takes the term's enrolled registrations (`SFRSTCR` rows whose status counts
-   toward enrollment in `STVRSTS`).
-2. Keeps students whose UNCG email (`TEMA`) is in a pasted list of RCC
-   respondents.
-3. Drops students already certified for the term (`SGRVETN`).
-4. Sums credit hours per student, part of term and level.
+1. Matches the pasted list of RCC respondents to Banner on their UNCG email
+   (`TEMA` or `EMA`, active or inactive), trimmed and lowercased on both sides.
+2. Separates matches on an address that belongs to one student from matches
+   on an address shared with another record. Both are kept; the shared ones
+   are flagged. Each student is counted once, however many address rows
+   matched.
+3. Takes the term's enrolled registrations (`SFRSTCR` rows whose status counts
+   toward enrollment in `STVRSTS`) for those students.
+4. Drops students already certified for the term (`SGRVETN`).
+5. Sums credit hours per student, part of term and level.
+
+The matching CTEs are copies of [`rcc-missing`](../rcc-missing/)'s, each
+marked "Same as" in the query. `RCC_ROW_MATCHES` differs on purpose: it is not
+limited to students certified before, since a respondent may be a first-time
+VA student.
 
 ## Requirements
 
@@ -25,11 +34,19 @@ later session.
 
 ## Before you run it
 
-1. **Set the term.** It is hardcoded as `'202601'` in two places (the
-   registration filter and the certified-students subquery). Change both.
-2. **Paste the respondent emails.** Replace the placeholder in
-   `LOWER(GOREMAL_EMAIL_ADDRESS) IN ('student@uncg.edu')` with the RCC
-   respondents' addresses, lowercased, quoted and comma-separated.
+1. **Set the term.** Edit the `DEFINE CURRENT_TERM` line near the top (Banner
+   `YYYYTT` format, e.g. `202601`). It sets the value silently; it does not
+   prompt.
+2. **Paste the RCC respondent list.** Replace the placeholder values inside
+   `RCC_RESPONDENTS` with a comma-separated, single-quoted list of email
+   addresses (the query trims and lowercases them). The same Excel formula as
+   `rcc-missing` builds the paste-ready string from a column of addresses:
+
+   ```
+   ="('" & LOWER(TEXTJOIN("','", TRUE, Responses!D:D)) & "')"
+   ```
+3. **Run the whole script with F5 (Run Script), not Ctrl+Enter.** `DEFINE`
+   only takes effect when the script is run as a script.
 
 ## Output columns
 
@@ -39,6 +56,7 @@ later session.
 | `SSBSECT_PTRM_CODE` | Part-of-term code of the sections |
 | `SFRSTCR_LEVL_CODE` | Level the hours are registered at |
 | `TOTAL_CREDIT_HOURS` | Credit hours for that student, part of term and level |
+| `FLAG` | `RCC MATCH ON SHARED EMAIL - VERIFY` when the student matched only through an address shared with another record, so the response may be the other record's; otherwise empty. Same wording as `rcc-missing` |
 
 One row per student, part of term and level, sorted by ID and part of term.
 
@@ -47,25 +65,24 @@ One row per student, part of term and level, sorted by ID and part of term.
 - **Email is the only join key.** Email is the only field the RCC form
   validates, so it is the only reliable way back to Banner.
 - **Respondents are always @uncg.edu.** The form requires a UNCG Teams login,
-  so only `TEMA` addresses are checked.
+  so no domain filter is needed on the match.
 - **RCC matching reads every address status.** There is no
   `GOREMAL_STATUS_IND` filter, so a response from an address that has since been
-  deactivated still matches. That is the intended rule for RCC matching.
+  deactivated still matches. That is the intended rule for RCC matching, and
+  the shared-address check reads inactive rows for the same reason.
 
 ## Audit notes
 
-None recorded for this query.
+Dated, and true of this institution's Banner instance only.
+
+- **Upgrade check, 2026-12.** The upgraded query was compared with the version
+  first published, on the first four columns. They returned exactly the same
+  rows: the `EMA` matching, the trimming and the double-count fix changed no
+  student's hours that term.
 
 ## Known limitations
 
-These describe the query as written; none has been fixed yet.
-
-- The term is hardcoded rather than set once with `DEFINE`.
-- Only `TEMA` addresses are matched, not `EMA`. [`rcc-missing`](../rcc-missing/)
-  matches both.
-- If a student has the same matching address on two `TEMA` rows (for example an
-  active and an inactive one), each registration is counted twice and
-  `TOTAL_CREDIT_HOURS` doubles.
-- Pasted addresses are not trimmed, so a stray space stops a match.
 - The respondent list is pasted by hand before each run; the query does not
   read the form system directly.
+- It shows hours only. Whether they add up to full-time for the student's
+  level is left to the reader.
