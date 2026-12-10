@@ -53,14 +53,13 @@ rosters.
    With fewer than 999 rows, the second formula gives `('')`; paste it or
    leave the placeholder, since an empty value matches nobody. Together the
    two parts hold 1,998 rows, the header included.
-2. **Run it with Ctrl+Enter (Run Statement).** The results come back in a
-   grid that can be exported to a spreadsheet.
-3. **Enter the term when asked.** The query uses a bind variable,
-   `:CURRENT_TERM`, so SQL Developer asks for it once per run (Banner
-   `YYYYTT` format, e.g. `202608`). The box is filled in with the last term
-   used, so check it before clicking Apply. F5 (Run Script) stops with
-   `SP2-0552: Bind variable "CURRENT_TERM" not declared` instead of
-   running.
+2. **Set the term in `PARAMS`.** It is the first thing in the query, right
+   after `WITH` (Banner `YYYYTT` format, e.g. `202608`). Nothing asks for it:
+   the query runs whatever term the file holds.
+3. **Run it.** Ctrl+Enter (Run Statement) gives a grid that can be exported
+   to a spreadsheet; F5 (Run Script) gives text. The run notes and header
+   comments sit inside the statement, so Ctrl+Enter works wherever the
+   cursor is.
 
 ## Output columns
 
