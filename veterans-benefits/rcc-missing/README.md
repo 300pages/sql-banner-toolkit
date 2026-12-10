@@ -37,9 +37,7 @@ rosters.
 
 ## Before you run it
 
-1. **Set the term.** Edit the `DEFINE CURRENT_TERM` line near the top
-   (Banner `YYYYTT` format, e.g. `202608`).
-2. **Paste the RCC respondent list, in two parts.** One list takes at most 999
+1. **Paste the RCC respondent list, in two parts.** One list takes at most 999
    values (1,000 or more fails with `ORA-00939: too many arguments for
    function`), so `RCC_RESPONDENTS` has two marked paste spots. Each takes a
    comma-separated, single-quoted list of email addresses in brackets (the
@@ -55,9 +53,14 @@ rosters.
    With fewer than 999 rows, the second formula gives `('')`; paste it or
    leave the placeholder, since an empty value matches nobody. Together the
    two parts hold 1,998 rows, the header included.
-3. **Run the whole script with F5 (Run Script), not Ctrl+Enter.** `DEFINE`
-   only takes effect when the script is run as a script. Running the
-   statement alone reuses the last defined value or prompts for one.
+2. **Run it with Ctrl+Enter (Run Statement).** The results come back in a
+   grid that can be exported to a spreadsheet.
+3. **Enter the term when asked.** The query uses a bind variable,
+   `:CURRENT_TERM`, so SQL Developer asks for it once per run (Banner
+   `YYYYTT` format, e.g. `202608`). The box is filled in with the last term
+   used, so check it before clicking Apply. F5 (Run Script) stops with
+   `SP2-0552: Bind variable "CURRENT_TERM" not declared` instead of
+   running.
 
 ## Output columns
 

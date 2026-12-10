@@ -1,14 +1,14 @@
 --Pulls credit hour total and confirmation status for students certified within the last two academic years (including a later term already on file) who are registered this term but have not submitted an RCC for the current term.
---Paste RCC respondent emails into RCC_RESPONDENTS below (two parts) before running and edit current term.
+--Paste RCC respondent emails into RCC_RESPONDENTS below (two parts) before running. The term is asked for when it runs.
 --Match is made on email, the only form-validated field. The form requires a UNCG Teams login, so every respondent address is @uncg.edu.
 --RCC matching and the shared-address check read active AND inactive TEMA/EMA rows, so a response from an address that has since been deactivated still counts.
 --Outreach email is the active @uncg.edu TEMA; falls back to an active EMA only if no TEMA exists. Audited 2026-08: no enrolled students lacked an active TEMA; some previously-certified students did.
 --FLAG fires when a student's RCC match came solely from an address shared with another pidm, or when no active @uncg.edu outreach address exists.
 --LAST_TERM is the latest certification on file, so a certification already entered for a later term (e.g. spring filed before fall) shows up as LAST_TERM.
 
--- Edit the term code below before running, then run the whole script with F5 (Run Script), not Ctrl+Enter.
--- SQL Developer substitutes &&CURRENT_TERM as the bare number (checked with SET VERIFY ON), so it is quoted wherever it is compared to a text term column.
-DEFINE CURRENT_TERM = '202608'
+-- Run with Ctrl+Enter (Run Statement): the results come back in a grid that can be exported.
+-- SQL Developer then asks for :CURRENT_TERM (Banner YYYYTT, e.g. 202608). It fills in the last value used, so check it before clicking Apply.
+-- F5 (Run Script) stops with SP2-0552 (bind variable not declared) instead of running.
 
 WITH
 --Paste RCC respondent emails in two parts (the query trims and lowercases them). One list takes at most 999 values:
@@ -43,7 +43,7 @@ SFRSTCR_SUM AS (
     SELECT SFRSTCR_PIDM,
     SUM(SFRSTCR_CREDIT_HR) AS CREDIT_HR_SUM
     FROM SFRSTCR
-    WHERE SFRSTCR_TERM_CODE='&&CURRENT_TERM' AND
+    WHERE SFRSTCR_TERM_CODE = :CURRENT_TERM AND
     SFRSTCR_RSTS_CODE IN
         (SELECT STVRSTS_CODE FROM STVRSTS
         WHERE STVRSTS_INCL_SECT_ENRL = 'Y')
@@ -141,7 +141,7 @@ LEFT JOIN SHARED_MATCHES
     ON SHARED_MATCHES.PIDM=SGRVETN_PIDM
 LEFT JOIN SFBETRM
     ON SFBETRM_PIDM=SGRVETN_PIDM
-    AND SFBETRM_TERM_CODE='&&CURRENT_TERM'
+    AND SFBETRM_TERM_CODE = :CURRENT_TERM
 LEFT JOIN STVVETC
     ON SGRVETN_VETC_CODE=STVVETC_CODE
 LEFT JOIN SPBPERS
@@ -149,11 +149,11 @@ LEFT JOIN SPBPERS
 WHERE SGRVETN_TERM_CODE_VA=LAST_TERM
 -- UNCG Banner term codes follow YYYYTT format (e.g. 202608 = academic year 2026, semester starting 08).
 -- Subtracting 200 steps back exactly 2 academic years within the same term period (e.g. 202608 - 200 = 202408).
-    AND LAST_TERM >= TO_CHAR(&&CURRENT_TERM - 200)
+    AND LAST_TERM >= TO_CHAR(TO_NUMBER(:CURRENT_TERM) - 200)
     AND SGRVETN_PIDM NOT IN
         (SELECT SGRVETN_PIDM
             FROM SGRVETN
-            WHERE SGRVETN_TERM_CODE_VA='&&CURRENT_TERM')
+            WHERE SGRVETN_TERM_CODE_VA = :CURRENT_TERM)
 -- Only exclude students whose RCC match was exclusive to them.
 -- A shared match keeps the student in the list, flagged for review instead.
     AND SGRVETN_PIDM NOT IN (SELECT PIDM FROM EXCLUSIVE_MATCHES)
