@@ -1,7 +1,7 @@
 --Outreach list: students who said on their admissions application that they intend to use VA education benefits,
 --have never been VA-certified, have not requested certification for the current term, and are either registered
 --for the current term or admitted for it or a later one. They may not know they need to request certification.
---Paste RCC respondent emails into RCC_RESPONDENTS below before running and edit current term.
+--Paste RCC respondent emails into RCC_RESPONDENTS below (two parts) before running and edit current term.
 --A student who has submitted an RCC is left out. Match is made on email, the only form-validated field.
 --The form requires a UNCG Teams login, so every respondent address is @uncg.edu.
 --RCC matching and the shared-address check read active AND inactive TEMA/EMA rows, so a response from an address that has since been deactivated still counts.
@@ -15,12 +15,22 @@ DEFINE CURRENT_TERM = '202601'
 
 WITH
 -- Same as RCC_RESPONDENTS in rcc-missing.sql.
---Paste RCC respondent emails inside the parentheses below (the query trims and lowercases them).
---excel formula to retrieve email addresses from RCC entries ="('" & LOWER(TEXTJOIN("','", TRUE, Responses!D:D)) & "')"
+--Paste RCC respondent emails in two parts (the query trims and lowercases them). One list takes at most 999 values:
+--1,000 or more fails with ORA-00939 (tested 2026-12), so the responses are split into rows 1-999 and rows 1000-1998.
+--Part 1, excel formula: ="('" & LOWER(TEXTJOIN("','", TRUE, Responses!D1:D999)) & "')"
+--Part 2, excel formula: ="('" & LOWER(TEXTJOIN("','", TRUE, Responses!D1000:D1998)) & "')"
+--With fewer than 999 rows, part 2's formula gives ('') - paste it or leave it; an empty value matches nobody.
 RCC_RESPONDENTS AS (
     SELECT TRIM(LOWER(COLUMN_VALUE)) AS EMAIL_ADDR
     FROM TABLE(SYS.ODCIVARCHAR2LIST
+-- Part 1: rows 1-999
     ('email','placeholder@uncg.edu')
+    )
+    UNION ALL
+    SELECT TRIM(LOWER(COLUMN_VALUE))
+    FROM TABLE(SYS.ODCIVARCHAR2LIST
+-- Part 2: rows 1000-1998
+    ('')
     )),
 
 -- Differs from SFRSTCR_SUM in rcc-missing.sql: no HAVING, so a student registered for zero hours
