@@ -35,9 +35,13 @@ The file holds two statements.
 
 ## Before you run it
 
-1. **Enter the student.** Replace the placeholder `'000000000'` with their
-   Banner ID in **both** statements: in the `PERSON` CTE and in the last line.
-2. **Run the whole script with F5 (Run Script).** Each statement opens its own
+1. **Enter the students.** In the `PERSON` CTE, replace the placeholders in
+   `SPRIDEN_ID IN ('000000000','000000001')` with one Banner ID or several,
+   quoted and comma-separated. The summary statement returns one row per
+   student.
+2. **Enter one student in the last line too.** The raw statement still takes a
+   single ID (`SPRIDEN_ID = '000000000'`).
+3. **Run the whole script with F5 (Run Script).** Each statement opens its own
    result tab.
 
 ## Output columns
@@ -81,12 +85,15 @@ None recorded for this query.
 
 ## Known limitations
 
-These describe the query as written; none has been fixed yet.
+These describe the query as published, apart from the summary statement now
+taking several IDs.
 
 - The second statement is `SELECT *`, so it returns the PIDM and every column
   of both tables, most of which a reader does not need.
-- The student's ID has to be entered twice; missing one runs the two statements
-  for different students.
+- IDs are entered in two places, and the raw statement takes only one; missing
+  one runs the two statements for different students.
+- The summary statement has no `ORDER BY`, so several students come back in no
+  particular order.
 - Its `SHRTRIT_MIL` and `SGRVETN_MIL` CTEs are copies of the ones in
   `military-affiliated-population/indicators-all`; a change to one has to be
   made in both.

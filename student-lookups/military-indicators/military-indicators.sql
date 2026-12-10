@@ -7,8 +7,8 @@ WITH PERSON AS (
            SPRIDEN_FIRST_NAME
     FROM SPRIDEN
     WHERE SPRIDEN_CHANGE_IND IS NULL
--- Enter the student you want to inspect
-      AND SPRIDEN_ID = '000000000'
+-- Enter the students you want to inspect: one ID, or several separated by commas
+      AND SPRIDEN_ID IN ('000000000','000000001')
 ),
 SHRTRIT_MIL AS (
     SELECT
