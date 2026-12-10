@@ -1,6 +1,6 @@
 --For RCC respondents who are not yet certified for the term, shows their registered credit hours by part of term and level,
 --to spot part-of-term problems worth reaching out about before certifying (for example, hours only in a later session).
---Paste RCC respondent emails into RCC_RESPONDENTS below before running and edit current term.
+--Paste RCC respondent emails into RCC_RESPONDENTS below (two parts) before running and edit current term.
 --Match is made on email, the only form-validated field. The form requires a UNCG Teams login, so every respondent address is @uncg.edu.
 --RCC matching and the shared-address check read active AND inactive TEMA/EMA rows, so a response from an address that has since been deactivated still counts.
 --FLAG fires when a student's RCC match came solely from an address shared with another pidm: the response may be the other record owner's.
@@ -11,12 +11,22 @@ DEFINE CURRENT_TERM = '202601'
 
 WITH
 -- Same as RCC_RESPONDENTS in rcc-missing.sql.
---Paste RCC respondent emails inside the parentheses below (the query trims and lowercases them).
---excel formula to retrieve email addresses from RCC entries ="('" & LOWER(TEXTJOIN("','", TRUE, Responses!D:D)) & "')"
+--Paste RCC respondent emails in two parts (the query trims and lowercases them). One list takes at most 999 values:
+--1,000 or more fails with ORA-00939 (tested 2026-12), so the responses are split into rows 1-999 and rows 1000-1998.
+--Part 1, excel formula: ="('" & LOWER(TEXTJOIN("','", TRUE, Responses!D1:D999)) & "')"
+--Part 2, excel formula: ="('" & LOWER(TEXTJOIN("','", TRUE, Responses!D1000:D1998)) & "')"
+--With fewer than 999 rows, part 2's formula gives ('') - paste it or leave it; an empty value matches nobody.
 RCC_RESPONDENTS AS (
     SELECT TRIM(LOWER(COLUMN_VALUE)) AS EMAIL_ADDR
     FROM TABLE(SYS.ODCIVARCHAR2LIST
+-- Part 1: rows 1-999
     ('email','placeholder@uncg.edu')
+    )
+    UNION ALL
+    SELECT TRIM(LOWER(COLUMN_VALUE))
+    FROM TABLE(SYS.ODCIVARCHAR2LIST
+-- Part 2: rows 1000-1998
+    ('')
     )),
 
 -- Same as SHARED_ADDRESSES in rcc-missing.sql.

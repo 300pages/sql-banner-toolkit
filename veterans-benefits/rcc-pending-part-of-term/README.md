@@ -37,14 +37,22 @@ VA student.
 1. **Set the term.** Edit the `DEFINE CURRENT_TERM` line near the top (Banner
    `YYYYTT` format, e.g. `202601`). It sets the value silently; it does not
    prompt.
-2. **Paste the RCC respondent list.** Replace the placeholder values inside
-   `RCC_RESPONDENTS` with a comma-separated, single-quoted list of email
-   addresses (the query trims and lowercases them). The same Excel formula as
-   `rcc-missing` builds the paste-ready string from a column of addresses:
+2. **Paste the RCC respondent list, in two parts.** One list takes at most 999
+   values (1,000 or more fails with `ORA-00939: too many arguments for
+   function`), so `RCC_RESPONDENTS` has two marked paste spots. Each takes a
+   comma-separated, single-quoted list of email addresses in brackets (the
+   query trims and lowercases them). The same Excel formulas as `rcc-missing`
+   build each part from a column of addresses, rows 1 to 999 and rows 1000 to
+   1998:
 
    ```
-   ="('" & LOWER(TEXTJOIN("','", TRUE, Responses!D:D)) & "')"
+   ="('" & LOWER(TEXTJOIN("','", TRUE, Responses!D1:D999)) & "')"
+   ="('" & LOWER(TEXTJOIN("','", TRUE, Responses!D1000:D1998)) & "')"
    ```
+
+   With fewer than 999 rows, the second formula gives `('')`; paste it or
+   leave the placeholder, since an empty value matches nobody. Together the
+   two parts hold 1,998 rows, the header included.
 3. **Run the whole script with F5 (Run Script), not Ctrl+Enter.** `DEFINE`
    only takes effect when the script is run as a script.
 
