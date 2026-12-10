@@ -3,7 +3,7 @@
 Lists students who have indicated they intend to use VA education benefits but
 have never been VA-certified and have not requested certification for the
 current term, and who are either registered for the current term or admitted
-for a later one. It is an outreach list: these students may not know they need
+for it or a later one. It is an outreach list: these students may not know they need
 to request certification.
 
 **File:** `benefits-intended-never-certified.sql` (originally
@@ -16,7 +16,8 @@ to request certification.
 2. Drops anyone with any VA certification on record (`SGRVETN`, any term).
 3. Keeps students with enrolled credit hours > 0 in the current term, or whose
    latest admitted entry term (`SARAPPD` decision `AI`, on the same
-   application) is after the current term.
+   application) is the current term or later. A student admitted for the
+   current term shows up before they register.
 4. Picks an outreach email per student: their active UNCG email (`TEMA`),
    falling back to an active UNCG email listed as EMA only if no TEMA exists.
    This is the same rule as [`rcc-missing`](../rcc-missing/)'s `STUDENT_EMAIL`.
@@ -73,8 +74,8 @@ term sort first.
 
 ## Assumptions specific to this environment
 
-- **Term code arithmetic.** Term codes are `YYYYTT`, so `ADMIT_TERM >
-  CURRENT_TERM` means a later term. The comparison is made as text, which
+- **Term code arithmetic.** Term codes are `YYYYTT`, so `ADMIT_TERM >=
+  CURRENT_TERM` means this term or a later one. The comparison is made as text, which
   orders `YYYYTT` codes correctly.
 - **`AI` is the admit decision code** in this instance's `SARAPPD`.
 - **Email is the only join key to RCC responses.** Email is the only field the
@@ -106,8 +107,5 @@ Dated, and true of this institution's Banner instance only.
 
 - The respondent list is pasted by hand before each run; the query does not
   read the form system directly.
-
-- `ADMIT_TERM > CURRENT_TERM` is strict: a student admitted for the current
-  term who has not registered yet is not listed.
 - Any `AI` decision on an application counts, even if a later decision on the
   same application changed it.

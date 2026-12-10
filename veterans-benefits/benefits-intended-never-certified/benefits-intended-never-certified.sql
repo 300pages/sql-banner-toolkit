@@ -1,6 +1,6 @@
 --Outreach list: students who said on their admissions application that they intend to use VA education benefits,
 --have never been VA-certified, have not requested certification for the current term, and are either registered
---for the current term or admitted for a later one. They may not know they need to request certification.
+--for the current term or admitted for it or a later one. They may not know they need to request certification.
 --Paste RCC respondent emails into RCC_RESPONDENTS below before running and edit current term.
 --A student who has submitted an RCC is left out. Match is made on email, the only form-validated field.
 --The form requires a UNCG Teams login, so every respondent address is @uncg.edu.
@@ -24,7 +24,7 @@ RCC_RESPONDENTS AS (
     )),
 
 -- Differs from SFRSTCR_SUM in rcc-missing.sql: no HAVING, so a student registered for zero hours
--- shows 0 rather than empty. The WHERE below keeps hours > 0 or a later admit term.
+-- shows 0 rather than empty. The WHERE below keeps hours > 0 or an admit term of the current term or later.
 SFRSTCR_SUM AS (
     SELECT SFRSTCR_PIDM,
     SUM(SFRSTCR_CREDIT_HR) AS CREDIT_HR_SUM
@@ -135,9 +135,9 @@ WHERE GWBMILT_MILT_VET_ED_BENF_IND = 'Y'
     AND GWBMILT_PIDM NOT IN
         (SELECT SGRVETN_PIDM
         FROM SGRVETN)
--- Registered now, or admitted for a later term. YYYYTT codes compare correctly as text.
+-- Registered now, or admitted for this term or a later one (so an admitted student shows before registering). YYYYTT codes compare correctly as text.
     AND (CREDIT_HR_SUM > 0
-        OR ADMIT_TERM > '&&CURRENT_TERM')
+        OR ADMIT_TERM >= '&&CURRENT_TERM')
 -- Only exclude students whose RCC match was exclusive to them.
 -- A shared match keeps the student in the list, flagged for review instead.
     AND GWBMILT_PIDM NOT IN (SELECT PIDM FROM EXCLUSIVE_MATCHES)
