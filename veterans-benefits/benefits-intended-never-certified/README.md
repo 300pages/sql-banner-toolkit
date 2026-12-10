@@ -1,9 +1,10 @@
 # Benefits Intended, Never Certified (Banner / Oracle SQL)
 
 Lists students who have indicated they intend to use VA education benefits but
-have never been VA-certified, and who are either registered for the current
-term or admitted for a later one. It is an outreach list: these students may
-not know they need to request certification.
+have never been VA-certified and have not requested certification for the
+current term, and who are either registered for the current term or admitted
+for a later one. It is an outreach list: these students may not know they need
+to request certification.
 
 **File:** `benefits-intended-never-certified.sql` (originally
 `OUTREACHindicatedbenefitsnocerts.sql`)
@@ -20,6 +21,15 @@ not know they need to request certification.
    falling back to an active UNCG email listed as EMA only if no TEMA exists.
    This is the same rule as [`rcc-missing`](../rcc-missing/)'s `STUDENT_EMAIL`.
 5. Keeps a student with no active UNCG email, and flags them.
+6. Drops students who have submitted a Request for Class Certification (RCC)
+   this term, matched on their UNCG email (`TEMA` or `EMA`, active or
+   inactive) against a pasted list of respondents. A student matched only
+   through an address shared with another record is kept and flagged instead,
+   since the response may be the other record's.
+
+The RCC matching CTEs are copies of `rcc-missing`'s, each marked "Same as" in
+the query. `RCC_ROW_MATCHES` differs on purpose: it is not limited to students
+certified before, since nobody on this list has been.
 
 ## Requirements
 
@@ -35,7 +45,15 @@ not know they need to request certification.
 1. **Set the term.** Edit the `DEFINE CURRENT_TERM` line at the top (Banner
    `YYYYTT` format, e.g. `202601`). It sets the value silently; it does not
    prompt.
-2. **Run the whole script with F5 (Run Script), not Ctrl+Enter.** `DEFINE`
+2. **Paste the RCC respondent list.** Replace the placeholder values inside
+   `RCC_RESPONDENTS` with a comma-separated, single-quoted list of email
+   addresses (the query trims and lowercases them). The same Excel formula as
+   `rcc-missing` builds the paste-ready string from a column of addresses:
+
+   ```
+   ="('" & LOWER(TEXTJOIN("','", TRUE, Responses!D:D)) & "')"
+   ```
+3. **Run the whole script with F5 (Run Script), not Ctrl+Enter.** `DEFINE`
    only takes effect when the script is run as a script.
 
 ## Output columns
@@ -48,7 +66,7 @@ not know they need to request certification.
 | `SPRIDEN_FIRST_NAME` | Legal first name |
 | `CREDIT_HR_SUM` | Current-term enrolled credit hours; empty if not registered |
 | `ADMIT_TERM` | Latest entry term with an admit decision (`AI`); empty if none |
-| `FLAG` | `NO UNCG EMAIL - MANUAL CHECK` when there is no active @uncg.edu TEMA or EMA to send to; otherwise empty. Same wording as `rcc-missing` |
+| `FLAG` | `RCC MATCH ON SHARED EMAIL - VERIFY` when the student matched the RCC list only through an address shared with another record; `NO UNCG EMAIL - MANUAL CHECK` when there is no active @uncg.edu TEMA or EMA to send to; both, separated by `; `, when both apply; otherwise empty. Same wording as `rcc-missing` |
 
 Sorted with the latest admit term first, then by name. Students with no admit
 term sort first.
@@ -59,6 +77,13 @@ term sort first.
   CURRENT_TERM` means a later term. The comparison is made as text, which
   orders `YYYYTT` codes correctly.
 - **`AI` is the admit decision code** in this instance's `SARAPPD`.
+- **Email is the only join key to RCC responses.** Email is the only field the
+  RCC form validates, so it is the only reliable way back to Banner.
+- **Respondents are always @uncg.edu.** The form requires a UNCG Teams login,
+  so no domain filter is needed on the match.
+- **RCC matching reads every address status**, so a response from an address
+  that has since been deactivated still counts. The shared-address check reads
+  inactive rows for the same reason.
 - **Outreach uses active addresses only** (`GOREMAL_STATUS_IND = 'A'`), since a
   deactivated address is not a valid one to send to.
 
@@ -73,8 +98,14 @@ Dated, and true of this institution's Banner instance only.
   `NO UNCG EMAIL - MANUAL CHECK` flag. The email and admit-term changes
   affected no student that term. On the current term the two versions
   returned exactly the same rows.
+- **RCC exclusion check, 2026-12.** With the RCC filter added, compared with
+  the version before it on a spring term: 5 students dropped, each one who had
+  submitted an RCC and was waiting to be certified.
 
 ## Known limitations
+
+- The respondent list is pasted by hand before each run; the query does not
+  read the form system directly.
 
 - `ADMIT_TERM > CURRENT_TERM` is strict: a student admitted for the current
   term who has not registered yet is not listed.
