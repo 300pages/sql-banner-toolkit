@@ -54,6 +54,11 @@ memory. The link stays out of this file because the repo is public.
   term period. It is not date subtraction.
 - **`DEFINE CURRENT_TERM` is silent** — it does not prompt for a value. A
   comment claiming that it prompts has already been wrong here once.
+- **Flag a file that holds more than one statement** to Stephanie before
+  working on it (her request, 2026-12-11). A term set in a `WITH` CTE covers
+  only the statement it opens, and Ctrl+Enter runs only the statement under
+  the cursor, so a second statement can silently run on a different term or
+  not run at all. Whether it stays one file is her call.
 - **Audit notes are dated and environment-specific.** "Duplicate addresses:
   effectively zero" was true of this instance in 2026-08, and is why the
   fallback logic was removed. Do not generalise those findings to another Banner
