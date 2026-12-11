@@ -1,19 +1,19 @@
+WITH
+-- Set the term here (Banner YYYYTT, e.g. 202608).
+-- Run with F5 (Run Script) for text output, or Ctrl+Enter (Run Statement) for a grid that can be exported.
+PARAMS AS (
+    SELECT '202601' AS CURRENT_TERM FROM DUAL),
+
 --Outreach list: students who said on their admissions application that they intend to use VA education benefits,
 --have never been VA-certified, have not requested certification for the current term, and are either registered
 --for the current term or admitted for it or a later one. They may not know they need to request certification.
---Paste RCC respondent emails into RCC_RESPONDENTS below (two parts) before running and edit current term.
+--Paste RCC respondent emails into RCC_RESPONDENTS below (two parts) before running, and set the term in PARAMS above.
 --A student who has submitted an RCC is left out. Match is made on email, the only form-validated field.
 --The form requires a UNCG Teams login, so every respondent address is @uncg.edu.
 --RCC matching and the shared-address check read active AND inactive TEMA/EMA rows, so a response from an address that has since been deactivated still counts.
 --Outreach email is the active @uncg.edu TEMA; falls back to an active EMA only if no TEMA exists.
 --FLAG fires when a student's RCC match came solely from an address shared with another pidm (kept, to verify),
 --or when no active @uncg.edu outreach address exists (kept, to be reached another way).
-
--- Edit the term code below before running, then run the whole script with F5 (Run Script), not Ctrl+Enter.
--- SQL Developer substitutes &&CURRENT_TERM as the bare number (checked with SET VERIFY ON), so it is quoted wherever it is compared to a text term column.
-DEFINE CURRENT_TERM = '202601'
-
-WITH
 -- Same as RCC_RESPONDENTS in rcc-missing.sql.
 --Paste RCC respondent emails in two parts (the query trims and lowercases them). One list takes at most 999 values:
 --1,000 or more fails with ORA-00939 (tested 2026-12), so the responses are split into rows 1-999 and rows 1000-1998.
@@ -39,7 +39,7 @@ SFRSTCR_SUM AS (
     SELECT SFRSTCR_PIDM,
     SUM(SFRSTCR_CREDIT_HR) AS CREDIT_HR_SUM
     FROM SFRSTCR
-    WHERE SFRSTCR_TERM_CODE='&&CURRENT_TERM' AND
+    WHERE SFRSTCR_TERM_CODE = (SELECT CURRENT_TERM FROM PARAMS) AND
     SFRSTCR_RSTS_CODE IN
         (SELECT STVRSTS_CODE FROM STVRSTS
         WHERE STVRSTS_INCL_SECT_ENRL = 'Y')
@@ -147,7 +147,7 @@ WHERE GWBMILT_MILT_VET_ED_BENF_IND = 'Y'
         FROM SGRVETN)
 -- Registered now, or admitted for this term or a later one (so an admitted student shows before registering). YYYYTT codes compare correctly as text.
     AND (CREDIT_HR_SUM > 0
-        OR ADMIT_TERM >= '&&CURRENT_TERM')
+        OR ADMIT_TERM >= (SELECT CURRENT_TERM FROM PARAMS))
 -- Only exclude students whose RCC match was exclusive to them.
 -- A shared match keeps the student in the list, flagged for review instead.
     AND GWBMILT_PIDM NOT IN (SELECT PIDM FROM EXCLUSIVE_MATCHES)
