@@ -34,9 +34,9 @@ VA student.
 
 ## Before you run it
 
-1. **Set the term.** Edit the `DEFINE CURRENT_TERM` line near the top (Banner
-   `YYYYTT` format, e.g. `202601`). It sets the value silently; it does not
-   prompt.
+1. **Set the term in `PARAMS`.** It is the first thing in the query, right
+   after `WITH` (Banner `YYYYTT` format, e.g. `202601`). Nothing asks for it:
+   the query runs whatever term the file holds.
 2. **Paste the RCC respondent list, in two parts.** One list takes at most 999
    values (1,000 or more fails with `ORA-00939: too many arguments for
    function`), so `RCC_RESPONDENTS` has two marked paste spots. Each takes a
@@ -53,8 +53,10 @@ VA student.
    With fewer than 999 rows, the second formula gives `('')`; paste it or
    leave the placeholder, since an empty value matches nobody. Together the
    two parts hold 1,998 rows, the header included.
-3. **Run the whole script with F5 (Run Script), not Ctrl+Enter.** `DEFINE`
-   only takes effect when the script is run as a script.
+3. **Run it.** Ctrl+Enter (Run Statement) gives a grid that can be exported
+   to a spreadsheet; F5 (Run Script) gives text. The run notes and header
+   comments sit inside the statement, so Ctrl+Enter works wherever the
+   cursor is.
 
 ## Output columns
 

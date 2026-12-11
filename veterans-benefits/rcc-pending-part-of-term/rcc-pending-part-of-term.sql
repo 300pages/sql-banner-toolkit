@@ -1,15 +1,15 @@
+WITH
+-- Set the term here (Banner YYYYTT, e.g. 202608).
+-- Run with F5 (Run Script) for text output, or Ctrl+Enter (Run Statement) for a grid that can be exported.
+PARAMS AS (
+    SELECT '202601' AS CURRENT_TERM FROM DUAL),
+
 --For RCC respondents who are not yet certified for the term, shows their registered credit hours by part of term and level,
 --to spot part-of-term problems worth reaching out about before certifying (for example, hours only in a later session).
---Paste RCC respondent emails into RCC_RESPONDENTS below (two parts) before running and edit current term.
+--Paste RCC respondent emails into RCC_RESPONDENTS below (two parts) before running, and set the term in PARAMS above.
 --Match is made on email, the only form-validated field. The form requires a UNCG Teams login, so every respondent address is @uncg.edu.
 --RCC matching and the shared-address check read active AND inactive TEMA/EMA rows, so a response from an address that has since been deactivated still counts.
 --FLAG fires when a student's RCC match came solely from an address shared with another pidm: the response may be the other record owner's.
-
--- Edit the term code below before running, then run the whole script with F5 (Run Script), not Ctrl+Enter.
--- SQL Developer substitutes &&CURRENT_TERM as the bare number (checked with SET VERIFY ON), so it is quoted wherever it is compared to a text term column.
-DEFINE CURRENT_TERM = '202601'
-
-WITH
 -- Same as RCC_RESPONDENTS in rcc-missing.sql.
 --Paste RCC respondent emails in two parts (the query trims and lowercases them). One list takes at most 999 values:
 --1,000 or more fails with ORA-00939 (tested 2026-12), so the responses are split into rows 1-999 and rows 1000-1998.
@@ -100,12 +100,12 @@ WHERE SFRSTCR_RSTS_CODE IN (
     SELECT STVRSTS_CODE
     FROM STVRSTS
     WHERE STVRSTS_INCL_SECT_ENRL = 'Y')
-    AND SFRSTCR_TERM_CODE = '&&CURRENT_TERM'
+    AND SFRSTCR_TERM_CODE = (SELECT CURRENT_TERM FROM PARAMS)
 -- Already certified for the term: nothing left to check.
     AND SFRSTCR_PIDM NOT IN
         (SELECT SGRVETN_PIDM
         FROM SGRVETN
-        WHERE SGRVETN_TERM_CODE_VA = '&&CURRENT_TERM')
+        WHERE SGRVETN_TERM_CODE_VA = (SELECT CURRENT_TERM FROM PARAMS))
 GROUP BY
     SPRIDEN_ID,
     SSBSECT_PTRM_CODE,
