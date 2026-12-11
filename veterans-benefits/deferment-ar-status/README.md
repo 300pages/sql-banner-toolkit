@@ -44,9 +44,9 @@ respondents instead of excluding them.
 
 ## Before you run it
 
-1. **Set the term.** Edit the `DEFINE CURRENT_TERM` line near the top
-   (Banner `YYYYTT` format, e.g. `202608`). It sets the value silently; it
-   does not prompt.
+1. **Set the term in `PARAMS`.** It is the first thing in the query, right
+   after `WITH` (Banner `YYYYTT` format, e.g. `202608`). Nothing asks for it:
+   the query runs whatever term the file holds.
 2. **Build the respondent rows.** The comment above `RCC_RESPONDENTS` holds an
    Excel formula that builds one `SELECT 'email', 'Yes' FROM DUAL` row per
    response from the Responses sheet (email in column D, payment plan answer
@@ -58,8 +58,10 @@ respondents instead of excluding them.
    paste anything.
 3. **Paste the spilled output** in place of the two sample rows. The last row
    must not end with `UNION ALL`.
-4. **Run the whole script with F5 (Run Script), not Ctrl+Enter.** `DEFINE`
-   only takes effect when the script is run as a script.
+4. **Run it.** Ctrl+Enter (Run Statement) gives a grid that can be exported
+   to a spreadsheet; F5 (Run Script) gives text. The run notes and header
+   comments sit inside the statement, so Ctrl+Enter works wherever the
+   cursor is.
 
 ## Output columns
 
@@ -130,5 +132,8 @@ Dated, and true of this institution's Banner instance only.
 
 - The respondent list is pasted by hand before each run; the query does not
   read the form system directly.
+- It is slow on a full term: about five and a half minutes for 282 rows
+  (2026-12-11, this instance), with the term in `PARAMS` or in `DEFINE`. The
+  cause has not been pinned down.
 - Any-No-wins relies on `'No'` sorting before `'Yes'`; the comment above
   `EXCLUSIVE_MATCHES` says so.

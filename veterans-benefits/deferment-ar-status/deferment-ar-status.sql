@@ -1,7 +1,13 @@
+WITH
+-- Set the term here (Banner YYYYTT, e.g. 202608).
+-- Run with F5 (Run Script) for text output, or Ctrl+Enter (Run Statement) for a grid that can be exported.
+PARAMS AS (
+    SELECT '202608' AS CURRENT_TERM FROM DUAL),
+
 --Pulls credit hour total and confirmation status for students certified within the last two academic years (including a later term already on file),
 --including those already certified this term, who are registered this term.
 --Notes whether each student has already matched an RCC response for the current term, and if so, whether they requested a payment plan.
---Paste RCC respondent rows into RCC_RESPONDENTS below before running and edit current term.
+--Paste RCC respondent rows into RCC_RESPONDENTS below before running, and set the term in PARAMS above.
 --Match is made on email, the only form-validated field. The form requires a UNCG Teams login, so every respondent address is @uncg.edu.
 --RCC matching and the shared-address check read active AND inactive TEMA/EMA rows, so a response from an address that has since been deactivated still counts.
 --Outreach email is the active @uncg.edu TEMA; falls back to an active EMA only if no TEMA exists.
@@ -11,12 +17,6 @@
 --On a row flagged RCC MATCH ON SHARED EMAIL - VERIFY, PAYMENT_PLAN_REQUESTED is unverified too: it may be the other record owner's answer.
 --LAST_TERM is the latest certification on file, so a certification already entered for a later term (e.g. spring filed before fall) shows up as LAST_TERM.
 --Only students not currently cleared by Accounts Receivable are returned (NVL handles students with no SFBETRM row this term).
-
--- Edit the term code below before running, then run the whole script with F5 (Run Script), not Ctrl+Enter.
--- SQL Developer substitutes &&CURRENT_TERM as the bare number (checked with SET VERIFY ON), so it is quoted wherever it is compared to a text term column.
-DEFINE CURRENT_TERM = '202608'
-
-WITH
 --Paste RCC respondent rows directly below (between the opening parenthesis and the closing one),
 --each row connected to the next with UNION ALL except the very last row - no other edits needed.
 --Data comes from the Responses sheet: email in column D, payment plan answer in column AA.
@@ -56,7 +56,7 @@ SFRSTCR_SUM AS (
     SELECT SFRSTCR_PIDM,
     SUM(SFRSTCR_CREDIT_HR) AS CREDIT_HR_SUM
     FROM SFRSTCR
-    WHERE SFRSTCR_TERM_CODE='&&CURRENT_TERM' AND
+    WHERE SFRSTCR_TERM_CODE = (SELECT CURRENT_TERM FROM PARAMS) AND
     SFRSTCR_RSTS_CODE IN
         (SELECT STVRSTS_CODE FROM STVRSTS
         WHERE STVRSTS_INCL_SECT_ENRL = 'Y')
@@ -157,6 +157,9 @@ SELECT DISTINCT SPRIDEN_ID AS STUDENT_ID,
             'NO UNCG EMAIL - MANUAL CHECK; '),
         '; ') AS FLAG
 FROM SGRVETN
+-- PARAMS has one row, so this adds and drops nothing: it only lets the SFBETRM join below compare with the term.
+-- A (SELECT ... FROM PARAMS) there would be a subquery in an outer join, which Oracle refuses (ORA-01799).
+CROSS JOIN PARAMS
 JOIN SPRIDEN
     ON SPRIDEN_PIDM=SGRVETN_PIDM
     AND SPRIDEN_CHANGE_IND IS NULL
@@ -172,7 +175,7 @@ LEFT JOIN SHARED_MATCHES
     ON SHARED_MATCHES.PIDM=SGRVETN_PIDM
 LEFT JOIN SFBETRM
     ON SFBETRM_PIDM=SGRVETN_PIDM
-    AND SFBETRM_TERM_CODE='&&CURRENT_TERM'
+    AND SFBETRM_TERM_CODE = PARAMS.CURRENT_TERM
 LEFT JOIN STVVETC
     ON SGRVETN_VETC_CODE=STVVETC_CODE
 LEFT JOIN SPBPERS
@@ -180,6 +183,6 @@ LEFT JOIN SPBPERS
 WHERE NVL(SFBETRM_AR_IND,'X') <> 'Y'
 -- UNCG Banner term codes follow YYYYTT format (e.g. 202608 = academic year 2026, semester starting 08).
 -- Subtracting 200 steps back exactly 2 academic years within the same term period (e.g. 202608 - 200 = 202408).
-    AND LAST_TERM >= TO_CHAR(&&CURRENT_TERM - 200)
+    AND LAST_TERM >= TO_CHAR(TO_NUMBER(PARAMS.CURRENT_TERM) - 200)
     AND SGRVETN_TERM_CODE_VA=LAST_TERM
 ORDER BY SPRIDEN_LAST_NAME, SPRIDEN_FIRST_NAME;
