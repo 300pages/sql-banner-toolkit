@@ -1,7 +1,7 @@
-# Military Indicators for One Student (Banner / Oracle SQL)
+# Military Indicators for Specific Students (Banner / Oracle SQL)
 
-Shows every military-affiliation signal Banner holds for one student, to see why
-they are, or are not, counted as military-affiliated: Banner's veteran fields,
+Shows every military-affiliation signal Banner holds for the students you name,
+to see why each is, or is not, counted as military-affiliated: Banner's veteran fields,
 the local military information record, VA benefits used and military
 transcript sources.
 
@@ -10,17 +10,14 @@ transcript sources.
 
 ## What it does
 
-The file holds two statements.
+For each student, one row with:
 
-1. **The indicator summary.** For the student, it returns:
-   - Banner's veteran fields from `SPBPERS`
-   - the fields of the local military information table `GWBMILT`
-   - every VA benefit chapter they have been certified under (`SGRVETN`), as
-     one list
-   - every military transcript source on their transfer record (`SHRTRIT`
-     institutions coded `M-%`, plus code `1175`), as one list
-2. **The raw record.** Every column of the student's `GWBMILT` row, with their
-   `SPRIDEN` row.
+- Banner's veteran fields from `SPBPERS`
+- the fields of the local military information table `GWBMILT`
+- every VA benefit chapter they have been certified under (`SGRVETN`), as one
+  list
+- every military transcript source on their transfer record (`SHRTRIT`
+  institutions coded `M-%`, plus code `1175`), as one list
 
 ## Requirements
 
@@ -37,16 +34,11 @@ The file holds two statements.
 
 1. **Enter the students.** In the `PERSON` CTE, replace the placeholders in
    `SPRIDEN_ID IN ('000000000','000000001')` with one Banner ID or several,
-   quoted and comma-separated. The summary statement returns one row per
-   student.
-2. **Enter one student in the last line too.** The raw statement still takes a
-   single ID (`SPRIDEN_ID = '000000000'`).
-3. **Run the whole script with F5 (Run Script).** Each statement opens its own
-   result tab.
+   quoted and comma-separated.
+2. **Run it.** Ctrl+Enter (Run Statement) gives a grid that can be exported
+   to a spreadsheet; F5 (Run Script) gives text.
 
 ## Output columns
-
-The summary statement:
 
 | Column | Meaning |
 |---|---|
@@ -73,11 +65,8 @@ The summary statement:
 | `BENEFITS_USED` | VA benefit chapters ever certified, comma-separated |
 | `MIL_SBGI_CODES` | Military transcript source codes, comma-separated |
 
-The raw statement returns every column of `GWBMILT` and `SPRIDEN`, including
-the PIDM.
-
-The output includes the VA file number, which can be a Social Security number,
-and the PIDM. Treat it as confidential and keep it at work.
+The output includes the VA file number, which can be a Social Security number.
+Treat it as confidential and keep it at work.
 
 ## Audit notes
 
@@ -85,14 +74,7 @@ None recorded for this query.
 
 ## Known limitations
 
-These describe the query as published, apart from the summary statement now
-taking several IDs.
-
-- The second statement is `SELECT *`, so it returns the PIDM and every column
-  of both tables, most of which a reader does not need.
-- IDs are entered in two places, and the raw statement takes only one; missing
-  one runs the two statements for different students.
-- The summary statement has no `ORDER BY`, so several students come back in no
+- It has no `ORDER BY`, so several students come back in no
   particular order.
 - Its `SHRTRIT_MIL` and `SGRVETN_MIL` CTEs are copies of the ones in
   `military-affiliated-population/indicators-all`; a change to one has to be
